@@ -30,7 +30,7 @@ g++ -O3 -DVSC_DEBUG -Wall -Wextra -pedantic -std=c++20 \
     program.cpp -o Executable && ./Executable
 ```
 
-Jeżeli program się nie kompiluje, to albo instalujecie `libasan` i `libubsan`, albo usuwacie flagę `-fsanitize=...`.
+Jeżeli program się nie kompiluje, to albo instalujecie `libasan` i `libubsan`, albo usuwacie flagę `-fsanitize=...`. Kompilacja docelowa nie będzie oczywiście nazywała się Executable, ale na potrzeby lokalnego uruchomienia unikamy literówek i starych wersji programu.
 
 ---
 
