@@ -126,8 +126,6 @@ int wczytajLiczbe(int minimum, int maksimum){
 
 Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
 	cout<<CLEAR<<BOLD<<MAGENTA<<"=== Tablica do plinko ==="<<RESET<<"\n";
-	int wybor=wczytajLiczbe(1,1);
-
 	int const rozmiar = 8*2;
 	char Tablica_gry[rozmiar+1][rozmiar+1];
 	
@@ -149,9 +147,8 @@ Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
 		}
 	}
 
-	while(true){  //temp!!
-
 	bool gierka_trwa = true;
+	int pozycja = 0;
 
 	while (gierka_trwa)
 	{
@@ -161,7 +158,7 @@ Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
 			// przesunięcie w celu wyrównania
 			for (int j=0; j<((rozmiar-i)/2)-1; j++)
 				cout<<" ";
-			if (i%2!=0){
+			if (i%2!=0 && i!=rozmiar-1){
 				cout<<" ";
 			}
 
@@ -171,7 +168,7 @@ Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
 					cout<<"o";
 				}
 				else if (okienko == 'n'){
-					cout<<".";
+					cout<<" ";
 				}
 				else if (okienko == 'p'){
 					cout<<"^";
@@ -179,34 +176,44 @@ Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
 			}
 			cout<<"\n";
 		}
+
+		cout<<" | | | | | | | | ";
+		cout<<"\n8|3|1|0|0|0|1|3|8";
+
 		cout<<flush;
+	
 
 
 		//update gry (B -> nowa pozycja balla/kulki)
 		for (int i=0; i<rozmiar; i++){
 			for (int j=0; j<=i+1; j++){
 				if (Tablica_gry[i][j]=='b'){
-					// przypadek na końcu
 					Tablica_gry[i][j]='n';
-					if (i==rozmiar){
-						// #todo 
-						gierka_trwa = false;
-					}
+
+					
 					// kulka na linii poprzeczek
-					else if (i%2!=0){
+					if (i%2==0){
 						Tablica_gry[i+1][j]='B';
 					}
 					else {
 						int r = losuj(generator, 0,1);
 						if (r){
-							Tablica_gry[i+1][j+1]='B';
+							Tablica_gry[i+1][j+2]='B';
+							pozycja = j+2;
 						} else {
 							Tablica_gry[i+1][j]='B';
+							pozycja = j;
 						}
+					}
+					// przypadek na końcu
+					if (i==rozmiar-1){
+						// #todo 
+						gierka_trwa = false;
 					}
 				}
 			}
 		}
+
 		// podmianka updatu pozycji
 		for (int i=0; i<rozmiar; i++){
 			for (int j=0; j<=i+1; j++){
@@ -218,23 +225,26 @@ Pieniadze zagraj(Pieniadze stawka, mt19937_64& generator) {
 
 
 		//odświerzenie ekranu
-		std::this_thread::sleep_for(chrono::milliseconds(500));
+		int timesleep;
+		if (pozycja%2!=0){
+			timesleep = losuj(generator,150,300);
+		} else {
+			timesleep = losuj(generator,200,550);
+		}
+		std::this_thread::sleep_for(chrono::milliseconds(timesleep));
 	}
 
-	} //temp!!
+	
 
-	int wynik=1;
-	cout<<"Wypadło: "<<BOLD<<CYAN<<(wynik==1?"Orzeł":"Reszka")<<RESET<<'\n';
-
-	if(wybor==wynik){
-		cout<<BOLD<<GREEN<<"Wygrana!"<<RESET<<"\n";
+	if(pozycja <6 || pozycja>10){
+		cout<<BOLD<<GREEN<<"\nMEGA BIG WIN!"<<RESET<<"\n";
 		if(stawka>LIMIT/2){
 			throw overflow_error("Wygrana przekracza limit.");
 		}
-		return stawka*2;
+		return stawka*max(pozycja, (rozmiar-pozycja)/2);
 	}
 
-	cout<<BOLD<<RED<<"Przegrana!"<<RESET<<"\n";
+	cout<<BOLD<<RED<<"\nspróbuj jeszcze raz!"<<RESET<<"\n";
 	return 0;
 }
 
